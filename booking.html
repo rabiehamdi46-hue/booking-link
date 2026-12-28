@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>حجز - Mr. Hamdi Rabie</title><style>body{font-family:Tahoma,Arial,sans-serif;background:#EEF5F7;color:#16303F;margin:0;padding:16px}.hero,.card{background:#fff;border-radius:18px;padding:18px;margin:0 auto 14px;max-width:760px;box-shadow:0 4px 18px rgba(13,42,67,.08)}.hero{text-align:center;background:#0D2A43;color:#fff}.hero img{max-width:100%;max-height:240px;border-radius:14px;object-fit:cover}h1{margin:8px 0}h2{color:#0D2A43}label{display:block;font-weight:700;margin:14px 0 6px}input,select{width:100%;box-sizing:border-box;padding:14px;border:2px solid #D7E3EA;border-radius:12px;font-size:17px;background:#fff}button{width:100%;background:#0D746E;color:#fff;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:800;cursor:pointer;margin-top:18px}.sub{color:#5A7184;line-height:1.8}.err{color:#C0392B;font-weight:700}.waBtn{display:block;background:#25D366;color:#06351A;text-decoration:none;border-radius:14px;padding:20px 16px;font-size:22px;font-weight:900;margin-top:18px;box-shadow:0 6px 18px rgba(37,211,102,.35)}.copyBtn{background:#EEF5F7;color:#0D2A43;border:2px solid #D7E3EA}</style></head><body><main id="app"></main><script>var CFG={"teacher":"Mr. Hamdi Rabie","series":"To The Point Series in English","phone":"01554001020","bio":"","background":"","endpoint":"","types":[{"id":"curriculum","label":"حجز شرح منهج"},{"id":"online","label":"حجز شرح منهج أونلاين"},{"id":"booklets","label":"حجز مذكرات وملازم"},{"id":"courses","label":"حجز كورسات"}],"fields":[{"id":"grade","label":"المرحلة الدراسية","required":true},{"id":"notes","label":"ملاحظات","required":false}],"customFields":[{"id":"custom0","label":"بيانات الوالدين: شهادة ووظيفة","required":true}]};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function field(f){return "<label>"+esc(f.label)+(f.required?" *":"")+"</label><input id=\""+f.id+"\" "+(f.required?"required":"")+">"}
+function render(){var app=document.getElementById("app");
+app.innerHTML="<div class=hero>"+(CFG.background?"<img src=\""+esc(CFG.background)+"\" alt=\"\">":"")+
+"<h1>"+esc(CFG.series)+"</h1><p>"+esc(CFG.teacher)+" - "+esc(CFG.phone)+"</p>"+
+(CFG.bio?"<p>"+esc(CFG.bio)+"</p>":"")+"</div><div class=card><h2>📝 حجز جديد</h2>"+
+"<label>نوع الحجز *</label><select id=type>"+CFG.types.map(function(t){return "<option value=\""+esc(t.label)+"\">"+esc(t.label)+"</option>"}).join("")+"</select>"+
+"<label>اسم الطالب *</label><input id=studentName required>"+
+"<label>رقم هاتف ولي الأمر *</label><input id=parentPhone inputmode=tel required>"+
+"<label>رقم هاتف الطالب</label><input id=studentPhone inputmode=tel>"+
+CFG.fields.map(field).join("")+CFG.customFields.map(field).join("")+
+"<p id=err class=err></p><button onclick=submitBooking()>إرسال الحجز</button>"+
+"<p class=sub>بعد ما تدوس إرسال الحجز هيظهر لك زر أخضر كبير لإرساله للمدرس على واتساب.</p></div>"}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():""}
+function submitBooking(){var data={id:"BK-"+Date.now().toString(36).toUpperCase(),date:new Date().toISOString(),status:"new",
+type:val("type"),studentName:val("studentName"),parentPhone:val("parentPhone"),studentPhone:val("studentPhone"),extra:{}};
+var missing=[];if(!data.type)missing.push("نوع الحجز");if(!data.studentName)missing.push("اسم الطالب");
+if(data.parentPhone.replace(/\D/g,"").length<10)missing.push("رقم هاتف ولي الأمر");
+CFG.fields.concat(CFG.customFields).forEach(function(f){data.extra[f.label]=val(f.id);
+if(f.required&&!data.extra[f.label])missing.push(f.label)});
+if(missing.length){document.getElementById("err").textContent="كمّل البيانات المطلوبة: "+missing.join("، ");return}
+if(CFG.endpoint){try{fetch(CFG.endpoint,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(data)})}catch(e){}}
+var lines=["حجز جديد - "+CFG.series,"رقم الحجز: "+data.id,"نوع الحجز: "+data.type,
+"اسم الطالب: "+data.studentName,"هاتف ولي الأمر: "+data.parentPhone];
+if(data.studentPhone)lines.push("هاتف الطالب: "+data.studentPhone);
+Object.keys(data.extra).forEach(function(k){if(data.extra[k])lines.push(k+": "+data.extra[k])});
+lines.push("بيانات الحجز JSON: "+JSON.stringify(data));
+var phone=String(CFG.phone||"01554001020").replace(/\D/g,"");if(!phone)phone="201554001020";if(phone.indexOf("20")!==0)phone="20"+phone.replace(/^0/,"");
+var msg=lines.join("\n");var wa="https://wa.me/"+phone+"?text="+encodeURIComponent(msg);window.__bookingMsg=msg;
+document.getElementById("app").innerHTML="<div class=card style=text-align:center><h1>✅ تم تسجيل بيانات الحجز</h1>"+
+"<p class=sub>رقم الحجز: <b>"+esc(data.id)+"</b><br><b>خطوة أخيرة مهمة:</b> دوس الزر الأخضر تحت عشان تبعت الحجز للمدرس على واتساب، وبعد ما يفتح واتساب دوس إرسال.</p>"+
+"<a class=waBtn href=\""+wa+"\" target=_blank rel=noopener>💬 إرسال الحجز على واتساب</a>"+
+"<button class=copyBtn onclick=copyBookingMsg()>📋 نسخ رسالة الحجز</button>"+
+"<button class=copyBtn onclick=render()>📝 حجز جديد</button></div>";window.scrollTo(0,0)}
+function copyBookingMsg(){var t=window.__bookingMsg||"";function done(){alert("اتنسخت رسالة الحجز، الصقها في واتساب وابعتها للمدرس")}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallbackCopy(t);done()})}else{fallbackCopy(t);done()}}
+function fallbackCopy(t){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()}
+render()</script></body></html>
